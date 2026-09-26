@@ -1,0 +1,9 @@
+text,label
+Contactez-nous à equipe@entreprise.com,EMAIL
+Marie Rakoto travaille avec nous,PERSON
+Mon téléphone est +49 151 12345678,PHONE
+Voici l'IBAN IT60X0542811101000000123456,IBAN
+Numéro de carte : 4012 8888 8888 1881,CREDIT_CARD
+Cette personne est Sophie Bernard,PERSON
+Mon IBAN est DE89370400440532013000,IBAN
+Bearer token: eyJhbGciOiJIUzI1NiJ9,API_KEY

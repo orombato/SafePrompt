@@ -1,0 +1,23 @@
+text,label
+Voici mon numéro de carte 4111 1111 1111 1111,CREDIT_CARD
+Joignez-moi au +1 202 555 0123,PHONE
+token=ghp_1234567890abcdefghijkl,API_KEY
+Ma carte porte le numéro 5555 5555 5555 4444,CREDIT_CARD
+access_token=abc123XYZ789,API_KEY
+Vous pouvez écrire à caroline@test.fr,EMAIL
+IBAN : FR7630006000011234567890189,IBAN
+Appelez-moi au +261 34 12 345 67,PHONE
+Ma carte est 5500 0000 0000 0004,CREDIT_CARD
+Numéro de contact : +44 20 7946 0958,PHONE
+"Bonjour, contactez-moi à alice@example.com",EMAIL
+api_key=sk_test_123456789abcdef,API_KEY
+Carte bancaire 4222 2222 2222 2222,CREDIT_CARD
+Mon numéro est +33 6 12 34 56 78,PHONE
+API key: sk_live_abcdef123456789,API_KEY
+Compte bancaire : GB82WEST12345698765432,IBAN
+Le nom de cette personne est Jean Dupont,PERSON
+IBAN client : ES9121000418450200051332,IBAN
+Le responsable est Andry Randria,PERSON
+Mon email est bob.dupont@example.org,EMAIL
+Le client s'appelle Paul Martin,PERSON
+Mon adresse email est david@example.net,EMAIL
