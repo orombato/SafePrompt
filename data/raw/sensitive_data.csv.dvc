@@ -1,0 +1,5 @@
+outs:
+- md5: 42be975d26d28e8e33f2ab43840c0ae3
+  size: 561
+  hash: md5
+  path: sensitive_data.csv
