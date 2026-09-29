@@ -1,9 +1,14 @@
 text,label
-Contactez-nous à equipe@entreprise.com,EMAIL
 Marie Rakoto travaille avec nous,PERSON
-Mon téléphone est +49 151 12345678,PHONE
-Voici l'IBAN IT60X0542811101000000123456,IBAN
-Numéro de carte : 4012 8888 8888 1881,CREDIT_CARD
-Cette personne est Sophie Bernard,PERSON
-Mon IBAN est DE89370400440532013000,IBAN
+Contactez-nous à equipe@entreprise.com,EMAIL
+Marie Dupont est notre cliente,PERSON
 Bearer token: eyJhbGciOiJIUzI1NiJ9,API_KEY
+Jean Rakoto est notre interlocuteur,PERSON
+Cette personne s'appelle Camille Martin,PERSON
+Le nom de cette personne est Jean Dupont,PERSON
+Mon IBAN est DE89370400440532013000,IBAN
+Le compte appartient à Julie Randria,PERSON
+Paul Dupont a envoyé la demande,PERSON
+Mon téléphone est +49 151 12345678,PHONE
+Numéro de carte : 4012 8888 8888 1881,CREDIT_CARD
+Voici l'IBAN IT60X0542811101000000123456,IBAN

@@ -1,23 +1,38 @@
 text,label
+Ma carte est 5500 0000 0000 0004,CREDIT_CARD
+Mon numéro est +33 6 12 34 56 78,PHONE
+Vous pouvez écrire à caroline@test.fr,EMAIL
+access_token=abc123XYZ789,API_KEY
+Appelez-moi au +261 34 12 345 67,PHONE
+Paul Rakoto travaille dans cette entreprise,PERSON
+Nous avons parlé avec Élodie Dupont,PERSON
+Le dossier concerne David Martin,PERSON
+Le responsable technique est Marc Rakoto,PERSON
+La cliente s'appelle Anaïs Bernard,PERSON
+Cette personne est Sophie Bernard,PERSON
+Le responsable s'appelle Nicolas Bernard,PERSON
+Marie Bernard est responsable du projet,PERSON
+IBAN : FR7630006000011234567890189,IBAN
+Le responsable est Andry Randria,PERSON
+Numéro de contact : +44 20 7946 0958,PHONE
+Mon email est bob.dupont@example.org,EMAIL
 Voici mon numéro de carte 4111 1111 1111 1111,CREDIT_CARD
 Joignez-moi au +1 202 555 0123,PHONE
-token=ghp_1234567890abcdefghijkl,API_KEY
-Ma carte porte le numéro 5555 5555 5555 4444,CREDIT_CARD
-access_token=abc123XYZ789,API_KEY
-Vous pouvez écrire à caroline@test.fr,EMAIL
-IBAN : FR7630006000011234567890189,IBAN
-Appelez-moi au +261 34 12 345 67,PHONE
-Ma carte est 5500 0000 0000 0004,CREDIT_CARD
-Numéro de contact : +44 20 7946 0958,PHONE
-"Bonjour, contactez-moi à alice@example.com",EMAIL
+Contactez Pierre Rakoto pour ce dossier,PERSON
+Sophie Martin est la responsable,PERSON
+Le client est Jean Martin,PERSON
 api_key=sk_test_123456789abcdef,API_KEY
-Carte bancaire 4222 2222 2222 2222,CREDIT_CARD
-Mon numéro est +33 6 12 34 56 78,PHONE
-API key: sk_live_abcdef123456789,API_KEY
+Contactez Sophie Rakoto pour plus d'informations,PERSON
 Compte bancaire : GB82WEST12345698765432,IBAN
-Le nom de cette personne est Jean Dupont,PERSON
-IBAN client : ES9121000418450200051332,IBAN
-Le responsable est Andry Randria,PERSON
-Mon email est bob.dupont@example.org,EMAIL
-Le client s'appelle Paul Martin,PERSON
+API key: sk_live_abcdef123456789,API_KEY
+Andry Dupont travaille avec nous,PERSON
+Ma carte porte le numéro 5555 5555 5555 4444,CREDIT_CARD
 Mon adresse email est david@example.net,EMAIL
+Carte bancaire 4222 2222 2222 2222,CREDIT_CARD
+Le nom du client est Laurent Bernard,PERSON
+IBAN client : ES9121000418450200051332,IBAN
+Le client s'appelle Paul Martin,PERSON
+Cette demande vient de Thomas Martin,PERSON
+token=ghp_1234567890abcdefghijkl,API_KEY
+Mme Claire Dupont nous a contactés,PERSON
+"Bonjour, contactez-moi à alice@example.com",EMAIL
