@@ -1,18 +1,8 @@
-# API
-fastapi
-uvicorn
-
-# Machine Learning
-scikit-learn
-pandas
-numpy
-
-# Experiment tracking
-mlflow
-
-# Data Version Control
-dvc
-
-# Testing
-pytest
-httpx
+# --- Runtime (API SafePrompt) ---
+fastapi==0.141.1
+uvicorn==0.54.0
+pydantic==2.13.5
+transformers==5.18.0
+torch==2.14.1
+sentencepiece==0.2.2
+python-dotenv==1.2.3
