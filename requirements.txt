@@ -1,0 +1,18 @@
+# API
+fastapi
+uvicorn
+
+# Machine Learning
+scikit-learn
+pandas
+numpy
+
+# Experiment tracking
+mlflow
+
+# Data Version Control
+dvc
+
+# Testing
+pytest
+httpx
