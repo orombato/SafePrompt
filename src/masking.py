@@ -6,16 +6,23 @@ from src.detection.detector import detect_sensitive_data
 TOKEN_PATTERN = re.compile(r"\[[A-Z_]+_\d+\]")
 
 
-def _remove_overlaps(detections: list[dict]) -> list[dict]:
-    """Quand deux détections se chevauchent, garde celle qui commence en premier,
-    et à début égal la plus longue (sinon une partie du texte resterait en clair)."""
-    kept = []
-    last_end = -1
+def _remove_overlaps(detections: list[dict], text: str) -> list[dict]:
+    """
+    Fusionne les détections qui se chevauchent en une seule zone qui couvre
+    l'ensemble, pour qu'aucun caractère sensible ne reste en clair.
+    Le type est celui de la détection la plus longue du groupe.
+    """
+    merged: list[dict] = []
     for d in sorted(detections, key=lambda d: (d["start"], -d["end"])):
-        if d["start"] >= last_end:
-            kept.append(d)
-            last_end = d["end"]
-    return kept
+        if merged and d["start"] < merged[-1]["end"]:
+            last = merged[-1]
+            if (d["end"] - d["start"]) > (last["end"] - last["start"]):
+                last["type"] = d["type"]
+            last["end"] = max(last["end"], d["end"])
+            last["value"] = text[last["start"] : last["end"]]
+        else:
+            merged.append(dict(d))
+    return merged
 
 
 def mask_text(text: str, detections: list[dict] | None = None) -> tuple[str, dict]:
@@ -29,7 +36,7 @@ def mask_text(text: str, detections: list[dict] | None = None) -> tuple[str, dic
     if detections is None:
         detections = detect_sensitive_data(text)
 
-    detections = _remove_overlaps(detections)
+    detections = _remove_overlaps(detections, text)
 
     value_to_token: dict[tuple[str, str], str] = {}
     counters: dict[str, int] = {}

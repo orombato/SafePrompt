@@ -94,3 +94,27 @@ def test_full_text_round_trip():
         assert secret not in masked
     assert masked.count("[PERSON_1]") == 2
     assert unmask_text(masked, mapping) == text
+
+
+# ---------- Chevauchements partiels : aucune fuite en clair ----------
+
+def test_partial_overlap_is_merged_without_leak():
+    text = "Contact: Jean Dupontel ici"
+    dets = [
+        {"type": "PERSON", "start": 9, "end": 20, "value": "Jean Dupont"},
+        {"type": "PERSON", "start": 14, "end": 22, "value": "Dupontel"},
+    ]
+    masked, mapping = mask_text(text, dets)
+    assert masked == "Contact: [PERSON_1] ici"
+    assert mapping == {"[PERSON_1]": "Jean Dupontel"}
+    assert unmask_text(masked, mapping) == text
+
+
+def test_adjacent_detections_are_not_merged():
+    text = "ab cd"
+    dets = [
+        {"type": "PERSON", "start": 0, "end": 2, "value": "ab"},
+        {"type": "PERSON", "start": 3, "end": 5, "value": "cd"},
+    ]
+    masked, _ = mask_text(text, dets)
+    assert masked == "[PERSON_1] [PERSON_2]"
