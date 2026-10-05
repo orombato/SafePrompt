@@ -3,7 +3,6 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-
 RAW_DATA = Path("data/raw/sensitive_data.csv")
 EXTERNAL_DATA = Path("data/external/wikiner_fr_augmentation.csv")
 

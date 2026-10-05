@@ -1,7 +1,7 @@
 import secrets
 import threading
 import time
-from typing import Callable
+from collections.abc import Callable
 
 DEFAULT_TTL_SECONDS = 300  # 5 minutes
 

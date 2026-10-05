@@ -1,7 +1,5 @@
-from pathlib import Path
 
 from transformers import pipeline
-
 
 MODEL_NAME = "Jean-Baptiste/camembert-ner"
 

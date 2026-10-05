@@ -1,6 +1,14 @@
+from pathlib import Path
+
 import pandas as pd
+import pytest
 
 from src.detection.regex_rules import REGEX_RULES
+
+RAW_DATA = Path("data/raw/sensitive_data.csv")
+pytestmark = pytest.mark.skipif(
+    not RAW_DATA.exists(), reason="dataset brut absent (suivi par DVC)"
+)
 
 
 def test_structured_sensitive_data_detection():

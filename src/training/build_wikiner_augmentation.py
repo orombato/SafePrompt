@@ -3,7 +3,6 @@ from pathlib import Path
 import pandas as pd
 from datasets import load_dataset
 
-
 DATASET_ID = "Jean-Baptiste/wikiner_fr"
 
 OUTPUT_DIR = Path("data/external")

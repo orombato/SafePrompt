@@ -14,3 +14,6 @@ datasets==5.0.1
 # --- Suivi d'expériences et données ---
 mlflow==3.16.1
 dvc==3.67.1
+
+# --- Lint ---
+ruff==0.16.10

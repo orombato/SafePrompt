@@ -3,7 +3,6 @@ from pathlib import Path
 
 from sklearn.metrics import classification_report, confusion_matrix
 
-
 MODEL_PATH = Path("src/detection/model.pkl")
 
 

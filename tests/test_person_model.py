@@ -3,14 +3,13 @@ from pathlib import Path
 
 import pytest
 
-
 MODEL_PATH = Path("src/detection/model.pkl")
 
 
 @pytest.fixture(scope="module")
 def model():
     if not MODEL_PATH.exists():
-        pytest.fail(f"Modèle introuvable : {MODEL_PATH}")
+        pytest.skip(f"Modèle introuvable (suivi par DVC) : {MODEL_PATH}")
 
     with MODEL_PATH.open("rb") as file:
         return pickle.load(file)

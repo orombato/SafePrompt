@@ -1,13 +1,11 @@
-from pathlib import Path
 import re
+from pathlib import Path
 
 import joblib
-import pandas as pd
 from datasets import load_dataset
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.pipeline import FeatureUnion
 from sklearn.linear_model import LogisticRegression
-
+from sklearn.pipeline import FeatureUnion
 
 # ============================================================
 # Configuration
