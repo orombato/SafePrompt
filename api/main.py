@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from src.llm import SYSTEM_PROMPT, LLMClient, get_llm
 from src.masking import mask_text, unmask_text
+from src.security import rate_limit, require_api_key
 from src.store import store
 
 app = FastAPI(
@@ -26,7 +27,11 @@ def health() -> dict:
     return {"status": "ok"}
 
 
-@app.post("/proxy", response_model=ProxyResponse)
+@app.post(
+    "/proxy",
+    response_model=ProxyResponse,
+    dependencies=[Depends(require_api_key), Depends(rate_limit)],
+)
 def proxy(request: ProxyRequest, llm: LLMClient = Depends(get_llm)) -> ProxyResponse:
     # 1. Détection + masquage (local)
     masked_prompt, mapping = mask_text(request.prompt)

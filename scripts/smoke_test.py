@@ -3,6 +3,7 @@
 Usage : python scripts/smoke_test.py [URL]   (défaut : http://127.0.0.1:8000)
 Données fictives uniquement. N'affiche jamais de clé.
 """
+import os
 import re
 import sys
 import time
@@ -33,7 +34,16 @@ def main() -> None:
     assert health.json() == {"status": "ok"}, f"/health inattendu : {health.text}"
     print("OK  /health")
 
-    r = httpx.post(f"{BASE_URL}/proxy", json={"prompt": PROMPT}, timeout=120)
+    api_key = os.getenv("SAFEPROMPT_API_KEY")
+    headers = {"X-API-Key": api_key} if api_key else {}
+    if api_key:
+        denied = httpx.post(f"{BASE_URL}/proxy", json={"prompt": PROMPT}, timeout=30)
+        assert denied.status_code == 401, f"sans clé : statut {denied.status_code} (attendu 401)"
+        print("OK  /proxy refuse les requêtes sans clé (401)")
+
+    r = httpx.post(
+        f"{BASE_URL}/proxy", json={"prompt": PROMPT}, headers=headers, timeout=120
+    )
     assert r.status_code == 200, f"/proxy statut {r.status_code}"
     body = r.json()
     assert set(body) == {"response", "masked_count"}, f"clés inattendues : {set(body)}"
