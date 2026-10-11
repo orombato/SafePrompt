@@ -17,3 +17,4 @@ scripts
 src/training
 src/detection/*.pkl
 *.md
+.venv-monitoring
