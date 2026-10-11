@@ -1,0 +1,18 @@
+stages:
+  prepare:
+    cmd: python src/training/prepare_data.py
+    deps:
+      - src/training/prepare_data.py
+      - data/raw/sensitive_data.csv
+      - data/external/wikiner_fr_augmentation.csv
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+  train:
+    cmd: python src/training/train_mlflow.py
+    deps:
+      - src/training/train_mlflow.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+    outs:
+      - src/detection/model.pkl
