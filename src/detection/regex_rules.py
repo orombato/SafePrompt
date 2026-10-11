@@ -5,11 +5,14 @@ REGEX_RULES = {
         r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
     ),
 
+    # PHONE : international (+indicatif), national malgache (03x), national français.
+    # Compromis assumé : une suite de chiffres qui ressemble à un de ces formats
+    # (ex. une référence commençant par 034 ou 06) sera masquée à tort.
     "PHONE": re.compile(
-        r"(?<!\d)"
-        r"(?:\+\d{1,3}[\s.-]?)"
-        r"(?:\d[\s.-]?){6,13}\d"
-        r"(?!\d)"
+        r"(?<!\d)(?:\+\d{1,3}[\s.-]?)(?:\d[\s.-]?){6,13}\d(?!\d)"
+        r"|(?<![\d+])03[23478][\s.-]?\d{2}[\s.-]?\d{3}[\s.-]?\d{2}(?!\d)"
+        r"|(?<![\d+])0[1-9](?:[\s.-]\d{2}){4}(?!\d)"
+        r"|(?<![\d+])0[67]\d{8}(?!\d)"
     ),
 
     "CREDIT_CARD": re.compile(
