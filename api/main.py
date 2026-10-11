@@ -1,6 +1,9 @@
-from fastapi import Depends, FastAPI
-from pydantic import BaseModel
+from typing import Literal
 
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from src.feedback import SHAPE_REGEX, get_store
 from src.llm import SYSTEM_PROMPT, LLMClient, get_llm
 from src.masking import mask_text, unmask_text
 from src.security import rate_limit, require_api_key
@@ -20,6 +23,16 @@ class ProxyRequest(BaseModel):
 class ProxyResponse(BaseModel):
     response: str
     masked_count: int
+
+
+class FeedbackRequest(BaseModel):
+    """Aucun champ libre : impossible d'envoyer un texte ou une valeur réelle."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    error_type: Literal["missed", "false_positive"]
+    entity_type: Literal["PERSON", "EMAIL", "PHONE", "CREDIT_CARD", "IBAN", "API_KEY"]
+    shape: str | None = Field(default=None, pattern=SHAPE_REGEX)
 
 
 @app.get("/health")
@@ -50,3 +63,15 @@ def proxy(request: ProxyRequest, llm: LLMClient = Depends(get_llm)) -> ProxyResp
         store.delete_session(session_id)
 
     return ProxyResponse(response=final, masked_count=len(mapping))
+
+
+@app.post("/feedback", status_code=201, dependencies=[Depends(require_api_key)])
+def feedback(request: FeedbackRequest) -> dict:
+    if not get_store().add(request.error_type, request.entity_type, request.shape):
+        raise HTTPException(status_code=503, detail="Journal de feedback plein")
+    return {"status": "recorded"}
+
+
+@app.get("/feedback/summary", dependencies=[Depends(require_api_key)])
+def feedback_summary() -> dict:
+    return get_store().summary()
