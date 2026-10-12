@@ -9,8 +9,8 @@ stages:
       size: 1015369
     - path: data/feedback/feedback_examples.csv
       hash: md5
-      md5: 165ae9a84abf8106dd697cd2024c9824
-      size: 19
+      md5: fa73da2df96eb2eed82cec3419d07d4a
+      size: 18
     - path: data/raw/sensitive_data.csv
       hash: md5
       md5: 8f8e8ecbdd4be548557bb3e36b8b2d27

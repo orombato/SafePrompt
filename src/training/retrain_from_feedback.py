@@ -1,0 +1,99 @@
+"""Boucle de rétroaction : feedback -> exemples fictifs -> dvc repro -> promotion conditionnelle.
+
+Le nouveau modèle n'est gardé que si son F1 macro sur le jeu de test ne baisse pas.
+Sinon, tous les fichiers suivis sont restaurés. --dry-run restaure toujours.
+
+Usage : PYTHONPATH=. python -m src.training.retrain_from_feedback [--feedback FICHIER] [--dry-run]
+"""
+import argparse
+import pickle
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+import pandas as pd
+from sklearn.metrics import f1_score
+
+from src.feedback import FeedbackStore, get_store
+from src.training.feedback_examples import build_examples, write_csv
+
+MODEL = Path("src/detection/model.pkl")
+TEST = Path("data/processed/test.csv")
+FEEDBACK_CSV = Path("data/feedback/feedback_examples.csv")
+TRACKED = [MODEL, Path("data/processed/train.csv"), TEST, FEEDBACK_CSV, Path("dvc.lock")]
+
+
+def to_binary(labels: pd.Series) -> pd.Series:
+    return labels.apply(lambda label: "PERSON" if label == "PERSON" else "NON_PERSON")
+
+
+def evaluate(model_path: Path, test_path: Path | None = None) -> float:
+    """F1 macro d'un modèle sur le jeu de test (fichier produit par notre pipeline)."""
+    with Path(model_path).open("rb") as file:
+        model = pickle.load(file)
+    test = pd.read_csv(test_path or TEST)
+    predictions = model.predict(test["text"])
+    return f1_score(to_binary(test["label"]), predictions, average="macro", zero_division=0)
+
+
+def should_promote(old_f1: float, new_f1: float, tolerance: float = 0.0) -> bool:
+    return new_f1 >= old_f1 - tolerance
+
+
+def run_repro() -> None:
+    result = subprocess.run(["dvc", "repro"], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        print(result.stdout[-800:])
+        print(result.stderr[-800:])
+        raise SystemExit("dvc repro a échoué : fichiers restaurés par l'appelant")
+
+
+def restore(backup: Path) -> None:
+    for path in TRACKED:
+        saved = backup / path.name
+        if saved.exists():
+            shutil.copy2(saved, path)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--feedback", help="journal de feedback (défaut : celui de l'API)")
+    parser.add_argument("--dry-run", action="store_true", help="tout faire puis tout restaurer")
+    args = parser.parse_args(argv)
+
+    store = FeedbackStore(args.feedback) if args.feedback else get_store()
+    records = store.records()
+    if not records:
+        print("Aucun feedback : rien à faire")
+        return 0
+
+    backup = Path(tempfile.mkdtemp())
+    for path in TRACKED:
+        if path.exists():
+            shutil.copy2(path, backup / path.name)
+
+    try:
+        old_f1 = evaluate(backup / MODEL.name)
+        rows, skipped = build_examples(records)
+        write_csv(rows, FEEDBACK_CSV)
+        print(f"{len(records)} feedback -> {len(rows)} exemples fictifs ({skipped} sans forme)")
+        run_repro()
+        new_f1 = evaluate(MODEL)
+    except BaseException:
+        restore(backup)
+        raise
+
+    promote = should_promote(old_f1, new_f1) and not args.dry_run
+    print(f"F1 macro sur le jeu de test : ancien {old_f1:.4f} | nouveau {new_f1:.4f}")
+    if promote:
+        print("PROMU : le nouveau modèle est gardé (pensez à commiter dvc.lock et data/feedback/)")
+    else:
+        restore(backup)
+        raison = "mode essai" if args.dry_run else "le F1 baisse"
+        print(f"NON PROMU ({raison}) : fichiers d'origine restaurés")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
