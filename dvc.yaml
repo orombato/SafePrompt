@@ -5,6 +5,7 @@ stages:
       - src/training/prepare_data.py
       - data/raw/sensitive_data.csv
       - data/external/wikiner_fr_augmentation.csv
+      - data/feedback/feedback_examples.csv
     outs:
       - data/processed/train.csv
       - data/processed/test.csv

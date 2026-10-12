@@ -5,6 +5,7 @@ from sklearn.model_selection import train_test_split
 
 RAW_DATA = Path("data/raw/sensitive_data.csv")
 EXTERNAL_DATA = Path("data/external/wikiner_fr_augmentation.csv")
+FEEDBACK_DATA = Path("data/feedback/feedback_examples.csv")
 
 PROCESSED_DIR = Path("data/processed")
 
@@ -19,6 +20,15 @@ def validate_columns(df: pd.DataFrame, required_columns: set[str], name: str) ->
         raise ValueError(
             f"Colonnes manquantes dans {name} : {sorted(missing_columns)}"
         )
+
+
+def load_feedback() -> pd.DataFrame:
+    """Exemples FICTIFS issus du feedback (train uniquement). Absent ou vide : aucun ajout."""
+    if not FEEDBACK_DATA.exists():
+        return pd.DataFrame(columns=["text", "label"])
+    df = pd.read_csv(FEEDBACK_DATA)
+    validate_columns(df, {"text", "label"}, str(FEEDBACK_DATA))
+    return df[["text", "label"]]
 
 
 def main() -> None:
@@ -69,13 +79,11 @@ def main() -> None:
         raise ValueError("Le dataset WikiNER est vide.")
 
     # WikiNER sert uniquement à augmenter le train.
-    train_df = pd.concat(
-        [
-            safe_train,
-            external_df[["text", "label"]],
-        ],
-        ignore_index=True,
-    )
+    feedback_df = load_feedback()
+    parts = [safe_train, external_df[["text", "label"]]]
+    if not feedback_df.empty:
+        parts.append(feedback_df)
+    train_df = pd.concat(parts, ignore_index=True)
 
     # Suppression des doublons éventuels après fusion.
     train_df = train_df.drop_duplicates(
@@ -106,6 +114,7 @@ def main() -> None:
     print(f"SafePrompt train        : {len(safe_train)} lignes")
     print(f"SafePrompt test         : {len(safe_test)} lignes")
     print(f"WikiNER augmentation    : {len(external_df)} lignes")
+    print(f"Feedback (fictifs)      : {len(feedback_df)} lignes")
     print(f"Train final             : {len(train_df)} lignes")
     print(f"Test final              : {len(test_df)} lignes")
 

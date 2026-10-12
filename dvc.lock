@@ -7,14 +7,18 @@ stages:
       hash: md5
       md5: 9060ecf0241de31b77166d0546fec225
       size: 1015369
+    - path: data/feedback/feedback_examples.csv
+      hash: md5
+      md5: 165ae9a84abf8106dd697cd2024c9824
+      size: 19
     - path: data/raw/sensitive_data.csv
       hash: md5
       md5: 8f8e8ecbdd4be548557bb3e36b8b2d27
       size: 3177
     - path: src/training/prepare_data.py
       hash: md5
-      md5: a306eaca7d1d66ae11e4065d9fb791f6
-      size: 3378
+      md5: 1e53e78c1f3e17b30cbdb6dd9a6c5763
+      size: 3919
     outs:
     - path: data/processed/test.csv
       hash: md5
