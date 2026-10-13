@@ -18,3 +18,4 @@ src/training
 src/detection/*.pkl
 *.md
 .venv-monitoring
+!models/model.pkl

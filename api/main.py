@@ -3,6 +3,7 @@ from typing import Literal
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.analysis import analyze_prompt, get_model_if_enabled
 from src.feedback import SHAPE_REGEX, get_store
 from src.llm import SYSTEM_PROMPT, LLMClient, get_llm
 from src.masking import mask_text, unmask_text
@@ -33,6 +34,18 @@ class FeedbackRequest(BaseModel):
     error_type: Literal["missed", "false_positive"]
     entity_type: Literal["PERSON", "EMAIL", "PHONE", "CREDIT_CARD", "IBAN", "API_KEY"]
     shape: str | None = Field(default=None, pattern=SHAPE_REGEX)
+
+
+class AnalyzeRequest(BaseModel):
+    prompt: str
+
+
+class AnalyzeResponse(BaseModel):
+    verdict: str
+    confidence: float | None
+    detected: dict[str, int]
+    n_detections: int
+    review: bool
 
 
 @app.get("/health")
@@ -75,3 +88,13 @@ def feedback(request: FeedbackRequest) -> dict:
 @app.get("/feedback/summary", dependencies=[Depends(require_api_key)])
 def feedback_summary() -> dict:
     return get_store().summary()
+
+
+@app.post(
+    "/analyze",
+    response_model=AnalyzeResponse,
+    dependencies=[Depends(require_api_key), Depends(rate_limit)],
+)
+def analyze(request: AnalyzeRequest, model=Depends(get_model_if_enabled)) -> AnalyzeResponse:
+    """Second avis du modèle model.pkl : ne renvoie que des compteurs, jamais de valeur."""
+    return AnalyzeResponse(**analyze_prompt(request.prompt, model))

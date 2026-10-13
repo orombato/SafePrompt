@@ -20,6 +20,7 @@ ENV HF_HUB_OFFLINE=1
 
 COPY --chown=app:app src ./src
 COPY --chown=app:app api ./api
+COPY --chown=app:app models ./models
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
