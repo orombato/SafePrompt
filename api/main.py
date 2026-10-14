@@ -1,5 +1,6 @@
 from typing import Literal
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -66,7 +67,13 @@ def proxy(request: ProxyRequest, llm: LLMClient = Depends(get_llm)) -> ProxyResp
     session_id = store.create_session(mapping)
     try:
         # 3. Le LLM ne reçoit QUE le prompt masqué
-        llm_answer = llm.complete(SYSTEM_PROMPT, masked_prompt)
+        try:
+            llm_answer = llm.complete(SYSTEM_PROMPT, masked_prompt)
+        except httpx.HTTPError as error:
+            raise HTTPException(
+                status_code=502,
+                detail="Le LLM est indisponible, réessayez dans un instant",
+            ) from error
 
         # 4. Unmasking local avec le mapping de la session
         local_mapping = store.get_mapping(session_id) or {}
