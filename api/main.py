@@ -1,8 +1,10 @@
 from typing import Literal
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.analysis import analyze_prompt, get_model_if_enabled
 from src.feedback import SHAPE_REGEX, get_store
 from src.llm import SYSTEM_PROMPT, LLMClient, get_llm
 from src.masking import mask_text, unmask_text
@@ -35,6 +37,18 @@ class FeedbackRequest(BaseModel):
     shape: str | None = Field(default=None, pattern=SHAPE_REGEX)
 
 
+class AnalyzeRequest(BaseModel):
+    prompt: str
+
+
+class AnalyzeResponse(BaseModel):
+    verdict: str
+    confidence: float | None
+    detected: dict[str, int]
+    n_detections: int
+    review: bool
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
@@ -53,7 +67,13 @@ def proxy(request: ProxyRequest, llm: LLMClient = Depends(get_llm)) -> ProxyResp
     session_id = store.create_session(mapping)
     try:
         # 3. Le LLM ne reçoit QUE le prompt masqué
-        llm_answer = llm.complete(SYSTEM_PROMPT, masked_prompt)
+        try:
+            llm_answer = llm.complete(SYSTEM_PROMPT, masked_prompt)
+        except httpx.HTTPError as error:
+            raise HTTPException(
+                status_code=502,
+                detail="Le LLM est indisponible, réessayez dans un instant",
+            ) from error
 
         # 4. Unmasking local avec le mapping de la session
         local_mapping = store.get_mapping(session_id) or {}
@@ -75,3 +95,13 @@ def feedback(request: FeedbackRequest) -> dict:
 @app.get("/feedback/summary", dependencies=[Depends(require_api_key)])
 def feedback_summary() -> dict:
     return get_store().summary()
+
+
+@app.post(
+    "/analyze",
+    response_model=AnalyzeResponse,
+    dependencies=[Depends(require_api_key), Depends(rate_limit)],
+)
+def analyze(request: AnalyzeRequest, model=Depends(get_model_if_enabled)) -> AnalyzeResponse:
+    """Second avis du modèle model.pkl : ne renvoie que des compteurs, jamais de valeur."""
+    return AnalyzeResponse(**analyze_prompt(request.prompt, model))

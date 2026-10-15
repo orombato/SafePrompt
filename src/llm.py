@@ -1,7 +1,9 @@
 import os
+import time
 from functools import lru_cache
 from typing import Protocol
 
+import httpx
 from dotenv import load_dotenv
 
 load_dotenv()  # lit .env (ignoré par Git) s'il existe
@@ -52,10 +54,14 @@ class AnthropicLLM:
         return "".join(b.text for b in message.content if b.type == "text")
 
 
+RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+
+
 class OpenAICompatibleLLM:
     """
     Client pour toute API au format OpenAI (Gemini, Groq, OpenRouter, Mistral...).
     Ne reçoit QUE le prompt masqué. N'écrit rien dans les logs.
+    Reprend les erreurs passagères (429, 5xx, réseau) puis, si configuré, essaie un modèle de secours.
     """
 
     def __init__(
@@ -65,21 +71,25 @@ class OpenAICompatibleLLM:
         model: str = DEFAULT_MODEL,
         max_tokens: int = 1000,
         timeout: float = 60.0,
+        retries: int = 2,
+        backoff: float = 1.5,
+        fallback_model: str | None = None,
     ):
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
         self._model = model
         self._max_tokens = max_tokens
         self._timeout = timeout
+        self._retries = retries
+        self._backoff = backoff
+        self._fallback_model = fallback_model
 
-    def complete(self, system_prompt: str, user_prompt: str) -> str:
-        import httpx
-
-        response = httpx.post(
+    def _post(self, model: str, system_prompt: str, user_prompt: str) -> httpx.Response:
+        return httpx.post(
             f"{self._base_url}/chat/completions",
             headers={"Authorization": f"Bearer {self._api_key}"},
             json={
-                "model": self._model,
+                "model": model,
                 "max_tokens": self._max_tokens,
                 "messages": [
                     {"role": "system", "content": system_prompt},
@@ -88,8 +98,31 @@ class OpenAICompatibleLLM:
             },
             timeout=self._timeout,
         )
-        response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"] or ""
+
+    def complete(self, system_prompt: str, user_prompt: str) -> str:
+        models = [self._model]
+        if self._fallback_model and self._fallback_model != self._model:
+            models.append(self._fallback_model)
+
+        last_response = None
+        last_error = None
+        for model in models:
+            for attempt in range(self._retries + 1):
+                if attempt:
+                    time.sleep(self._backoff * attempt)
+                try:
+                    response = self._post(model, system_prompt, user_prompt)
+                except httpx.TransportError as error:
+                    last_error, last_response = error, None
+                    continue
+                if response.status_code not in RETRYABLE_STATUS:
+                    response.raise_for_status()
+                    return response.json()["choices"][0]["message"]["content"] or ""
+                last_response, last_error = response, None
+
+        if last_response is not None:
+            last_response.raise_for_status()
+        raise last_error
 
 
 @lru_cache(maxsize=1)
@@ -105,6 +138,8 @@ def _build_llm() -> LLMClient:
             api_key,
             os.getenv("LLM_BASE_URL", DEFAULT_BASE_URL),
             os.getenv("LLM_MODEL", DEFAULT_MODEL),
+            retries=int(os.getenv("LLM_RETRIES", "2")),
+            fallback_model=os.getenv("LLM_FALLBACK_MODEL") or None,
         )
     return FakeLLM()
 

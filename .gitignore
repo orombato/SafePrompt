@@ -82,3 +82,4 @@ mlflow.db
 *~
 .venv-monitoring/
 monitoring/reports/
+!models/model.pkl

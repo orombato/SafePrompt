@@ -8,9 +8,12 @@ RUN useradd --create-home --uid 1000 app
 WORKDIR /app
 
 # Dépendances : torch CPU d'abord (évite plusieurs Go de CUDA), puis le reste
+# torch dans sa propre couche : modifier requirements.txt ne le retélécharge pas.
+# Délai et reprises élargis : une coupure réseau ne doit pas faire échouer le build.
+RUN pip install --default-timeout=100 --retries 5 torch==2.14.1 \
+    --index-url https://download.pytorch.org/whl/cpu
 COPY requirements.txt .
-RUN pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu \
- && pip install -r requirements.txt
+RUN pip install --default-timeout=100 --retries 5 -r requirements.txt
 
 USER app
 
@@ -20,6 +23,7 @@ ENV HF_HUB_OFFLINE=1
 
 COPY --chown=app:app src ./src
 COPY --chown=app:app api ./api
+COPY --chown=app:app models ./models
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
