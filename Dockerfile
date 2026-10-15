@@ -8,9 +8,12 @@ RUN useradd --create-home --uid 1000 app
 WORKDIR /app
 
 # Dépendances : torch CPU d'abord (évite plusieurs Go de CUDA), puis le reste
+# torch dans sa propre couche : modifier requirements.txt ne le retélécharge pas.
+# Délai et reprises élargis : une coupure réseau ne doit pas faire échouer le build.
+RUN pip install --default-timeout=100 --retries 5 torch==2.14.1 \
+    --index-url https://download.pytorch.org/whl/cpu
 COPY requirements.txt .
-RUN pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu \
- && pip install -r requirements.txt
+RUN pip install --default-timeout=100 --retries 5 -r requirements.txt
 
 USER app
 
