@@ -7,10 +7,10 @@ from pathlib import Path
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from src.request_log import COLUMNS, STAT_COLUMNS, RequestLog
 
 from api.main import app
 from src.llm import FakeLLM, get_llm
+from src.request_log import COLUMNS, STAT_COLUMNS, RequestLog
 
 client = TestClient(app)
 PROMPT = "Bonjour Jean Dupont, mon email est jean.dupont@example.com et ma carte 4111 1111 1111 1111."

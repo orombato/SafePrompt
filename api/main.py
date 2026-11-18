@@ -5,13 +5,13 @@ import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field
-from src.request_log import get_request_log, record_request
 
 from src.analysis import analyze_prompt, get_model_if_enabled
 from src.detection.detector import detect_sensitive_data
 from src.feedback import SHAPE_REGEX, get_store
 from src.llm import SYSTEM_PROMPT, LLMClient, get_llm
 from src.masking import mask_text, unmask_text
+from src.request_log import get_request_log, record_request
 from src.security import rate_limit, require_api_key
 from src.store import store
 
