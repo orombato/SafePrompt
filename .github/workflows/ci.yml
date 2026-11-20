@@ -72,3 +72,26 @@ jobs:
       - name: Container logs
         if: always()
         run: docker logs safeprompt --tail 30
+  publish:
+    needs: [lint, test, docker]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/orombato/safeprompt:latest
+            ghcr.io/orombato/safeprompt:${{ github.sha }}
