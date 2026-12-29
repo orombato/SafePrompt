@@ -1,3 +1,8 @@
+"""Entraînement local sans MLflow (équivalent simplifié de train_mlflow.py).
+
+Cible = classe PERSON / NON_PERSON → régression logistique.
+La régression linéaire multiple (plusieurs X, cible continue) ne s'applique pas.
+"""
 import pickle
 from pathlib import Path
 

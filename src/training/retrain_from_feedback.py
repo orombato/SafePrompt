@@ -6,9 +6,11 @@ Sinon, tous les fichiers suivis sont restaurés. --dry-run restaure toujours.
 Usage : PYTHONPATH=. python -m src.training.retrain_from_feedback [--feedback FICHIER] [--dry-run]
 """
 import argparse
+import os
 import pickle
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -19,9 +21,17 @@ from src.feedback import FeedbackStore, get_store
 from src.training.feedback_examples import build_examples, write_csv
 
 MODEL = Path("src/detection/model.pkl")
+PUBLISHED = Path("models/model.pkl")
 TEST = Path("data/processed/test.csv")
 FEEDBACK_CSV = Path("data/feedback/feedback_examples.csv")
-TRACKED = [MODEL, Path("data/processed/train.csv"), TEST, FEEDBACK_CSV, Path("dvc.lock")]
+TRACKED = [
+    MODEL,
+    PUBLISHED,
+    Path("data/processed/train.csv"),
+    TEST,
+    FEEDBACK_CSV,
+    Path("dvc.lock"),
+]
 
 
 def to_binary(labels: pd.Series) -> pd.Series:
@@ -42,17 +52,34 @@ def should_promote(old_f1: float, new_f1: float, tolerance: float = 0.0) -> bool
 
 
 def run_repro() -> None:
-    result = subprocess.run(["dvc", "repro"], capture_output=True, text=True, check=False)
+    # dvc.yaml utilise `python ...` : on met l'interpréteur courant en tête du PATH
+    # pour que `dvc repro` fonctionne aussi sans venv activé (hôte ou container).
+    env = os.environ.copy()
+    env["PATH"] = f"{Path(sys.executable).parent}{os.pathsep}{env.get('PATH', '')}"
+    result = subprocess.run(
+        [sys.executable, "-m", "dvc", "repro"],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
     if result.returncode != 0:
         print(result.stdout[-800:])
         print(result.stderr[-800:])
         raise SystemExit("dvc repro a échoué : fichiers restaurés par l'appelant")
 
 
+def _backup_dest(backup: Path, path: Path) -> Path:
+    dest = backup / path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    return dest
+
+
 def restore(backup: Path) -> None:
     for path in TRACKED:
-        saved = backup / path.name
+        saved = backup / path
         if saved.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(saved, path)
 
 
@@ -71,15 +98,18 @@ def main(argv=None) -> int:
     backup = Path(tempfile.mkdtemp())
     for path in TRACKED:
         if path.exists():
-            shutil.copy2(path, backup / path.name)
+            shutil.copy2(path, _backup_dest(backup, path))
 
     try:
-        old_f1 = evaluate(backup / MODEL.name)
+        # Les deux modèles sont évalués sur le MÊME jeu de test (avant dvc repro),
+        # sinon un changement de split fausserait la garde anti-régression.
+        baseline_test = backup / TEST
+        old_f1 = evaluate(backup / MODEL, baseline_test)
         rows, skipped = build_examples(records)
         write_csv(rows, FEEDBACK_CSV)
         print(f"{len(records)} feedback -> {len(rows)} exemples fictifs ({skipped} sans forme)")
         run_repro()
-        new_f1 = evaluate(MODEL)
+        new_f1 = evaluate(MODEL, baseline_test)
     except BaseException:
         restore(backup)
         raise
@@ -87,7 +117,10 @@ def main(argv=None) -> int:
     promote = should_promote(old_f1, new_f1) and not args.dry_run
     print(f"F1 macro sur le jeu de test : ancien {old_f1:.4f} | nouveau {new_f1:.4f}")
     if promote:
+        PUBLISHED.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(MODEL, PUBLISHED)
         print("PROMU : le nouveau modèle est gardé (pensez à commiter dvc.lock et data/feedback/)")
+        print(f"Copie publiée : {PUBLISHED}")
     else:
         restore(backup)
         raison = "mode essai" if args.dry_run else "le F1 baisse"

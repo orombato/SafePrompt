@@ -10,3 +10,4 @@ def neutral_security_env(monkeypatch, tmp_path):
     monkeypatch.setenv("SAFEPROMPT_REQUEST_LOG_FILE", str(tmp_path / "requests.jsonl"))
     monkeypatch.delenv("SAFEPROMPT_REQUEST_LOG_MAX", raising=False)
     monkeypatch.delenv("SAFEPROMPT_FEEDBACK_MAX", raising=False)
+    monkeypatch.delenv("SAFEPROMPT_ENABLE_DEMO", raising=False)

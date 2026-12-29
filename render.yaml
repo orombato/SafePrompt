@@ -1,0 +1,46 @@
+# Blueprint Render — déploiement réel de la pile SafePrompt (étape 5 du workflow MLOps)
+# https://dashboard.render.com/blueprints
+# Le push sur main déclenche GitHub Actions (tests + GHCR) puis le deploy hook Render
+# si le secret RENDER_DEPLOY_HOOK est configuré dans le dépôt.
+services:
+  - type: web
+    name: safeprompt-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: SAFEPROMPT_ENABLE_ANALYZE
+        value: "1"
+      - key: SAFEPROMPT_ENABLE_DEMO
+        value: "1"
+      - key: SAFEPROMPT_RATE_LIMIT
+        value: "30"
+      - key: SAFEPROMPT_API_KEY
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+
+  - type: web
+    name: safeprompt-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./demo_app/Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PORT
+        value: "8501"
+      - key: SAFEPROMPT_API_URL
+        value: https://safeprompt-api.onrender.com
+      - key: SAFEPROMPT_API_KEY
+        sync: false

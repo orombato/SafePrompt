@@ -10,6 +10,7 @@ FEEDBACK_DATA = Path("data/feedback/feedback_examples.csv")
 PROCESSED_DIR = Path("data/processed")
 
 TRAIN_DATA = PROCESSED_DIR / "train.csv"
+VAL_DATA = PROCESSED_DIR / "val.csv"
 TEST_DATA = PROCESSED_DIR / "test.csv"
 
 
@@ -55,12 +56,19 @@ def main() -> None:
     if safe_df.empty:
         raise ValueError("Le dataset SafePrompt est vide.")
 
-    # Le test reste exclusivement basé sur les données SafePrompt.
-    safe_train, safe_test = train_test_split(
+    # Splits SafePrompt uniquement (le test et la validation ne voient pas WikiNER).
+    # 60 % train / 15 % val / 25 % test, stratifiés, reproductibles.
+    safe_trainval, safe_test = train_test_split(
         safe_df,
         test_size=0.25,
         random_state=42,
         stratify=safe_df["label"],
+    )
+    safe_train, safe_val = train_test_split(
+        safe_trainval,
+        test_size=0.2,
+        random_state=42,
+        stratify=safe_trainval["label"],
     )
 
     # ------------------------------------------------------------------
@@ -97,21 +105,17 @@ def main() -> None:
     ).reset_index(drop=True)
 
     test_df = safe_test.reset_index(drop=True)
+    val_df = safe_val.reset_index(drop=True)
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
-    train_df.to_csv(
-        TRAIN_DATA,
-        index=False,
-    )
-
-    test_df.to_csv(
-        TEST_DATA,
-        index=False,
-    )
+    train_df.to_csv(TRAIN_DATA, index=False)
+    val_df.to_csv(VAL_DATA, index=False)
+    test_df.to_csv(TEST_DATA, index=False)
 
     print(f"Dataset SafePrompt total : {len(safe_df)} lignes")
     print(f"SafePrompt train        : {len(safe_train)} lignes")
+    print(f"SafePrompt validation   : {len(safe_val)} lignes")
     print(f"SafePrompt test         : {len(safe_test)} lignes")
     print(f"WikiNER augmentation    : {len(external_df)} lignes")
     print(f"Feedback (fictifs)      : {len(feedback_df)} lignes")
@@ -121,10 +125,13 @@ def main() -> None:
     print("\nDistribution du train final :")
     print(train_df["label"].value_counts())
 
+    print("\nDistribution de la validation SafePrompt :")
+    print(val_df["label"].value_counts())
     print("\nDistribution du test SafePrompt :")
     print(test_df["label"].value_counts())
 
     print(f"\nFichier train : {TRAIN_DATA}")
+    print(f"Fichier val   : {VAL_DATA}")
     print(f"Fichier test  : {TEST_DATA}")
 
 

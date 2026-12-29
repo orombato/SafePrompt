@@ -102,6 +102,29 @@ def test_dry_run_always_restores(project, monkeypatch):
     assert Path("dvc.lock").read_text() == "ancien\n"
 
 
+def test_old_and_new_models_use_same_test_set(project, monkeypatch):
+    """dvc repro peut régénérer test.csv : les deux F1 doivent être comparés sur le même jeu."""
+    seen = []
+    real_evaluate = rf.evaluate
+
+    def spy_evaluate(model_path, test_path=None):
+        seen.append(test_path)
+        return real_evaluate(model_path, test_path)
+
+    def fake_repro():
+        _dump(GOOD, Path("src/detection/model.pkl"))
+        pd.DataFrame({"text": ["Autre chose"], "label": ["NON_PERSON"]}).to_csv(
+            Path("data/processed/test.csv"), index=False
+        )
+        Path("dvc.lock").write_text("nouveau\n")
+
+    monkeypatch.setattr(rf, "evaluate", spy_evaluate)
+    monkeypatch.setattr(rf, "run_repro", fake_repro)
+    assert rf.main(["--feedback", project]) == 0
+    assert len(seen) == 2
+    assert seen[0] == seen[1] is not None
+
+
 def test_failed_repro_restores_files(project, monkeypatch):
     def failing_repro():
         Path("dvc.lock").write_text("corrompu\n")

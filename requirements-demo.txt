@@ -1,0 +1,9 @@
+# Dépendances de l'application de démo Streamlit + boucle 6.2 (DVC / MLflow / Evidently)
+-r requirements-monitoring.txt
+
+streamlit==1.69.0
+httpx==0.28.1
+pydantic==2.13.5
+scikit-learn==1.9.1
+mlflow==3.16.1
+dvc==3.67.1

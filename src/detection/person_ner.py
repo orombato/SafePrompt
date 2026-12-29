@@ -27,7 +27,6 @@ class PersonNER:
             end = int(result["end"])
 
             value = text[start:end].strip()
-
             if not value:
                 continue
 

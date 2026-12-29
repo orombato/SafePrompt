@@ -8,6 +8,7 @@ Usage : PYTHONPATH=. python -m src.training.feedback_examples [--feedback FICHIE
 import argparse
 import csv
 import random
+import re
 from pathlib import Path
 
 from src.feedback import FeedbackStore, get_store
@@ -15,6 +16,19 @@ from src.feedback import FeedbackStore, get_store
 VOWELS = "aeiou"
 CONSONANTS = "bcdfghjklmnprstvz"
 FIELDS = ["text", "label", "source"]
+
+# Prénoms / noms FICTIFS, de même longueur que la forme reçue : on ne stocke
+# aucune valeur réelle, mais des noms plausibles pour ne pas polluer le vocabulaire
+# TF-IDF avec des syllables sans sens (ce qui ferait baisser le F1).
+FICTIONAL_FIRST = [
+    "Alix", "Camille", "Nadia", "Luc", "Sami", "Ines", "Lucie", "Marc", "Hugo",
+    "Amina", "Tiana", "Rado", "Lea", "Malo", "Nora", "Jules", "Kenza", "Rayan",
+    "Tania", "Emile", "Farah", "Soline", "Cedric", "Berenice",
+]
+FICTIONAL_LAST = [
+    "Valmont", "Lorimer", "Beaumont", "Delacroix", "Ravel", "Montfort", "Solin",
+    "Vasseur", "Marchetti", "Andriam", "Fictif", "Exemple", "Demo", "Verlaine",
+]
 
 PERSON_TEMPLATES = [
     "Contactez {} pour ce dossier.",
@@ -34,8 +48,24 @@ OTHER_TEMPLATES = [
 ]
 
 
+def _fictional_person(shape: str, rng: random.Random) -> str:
+    """Noms fictifs plausibles respectant exactement la forme (un mot = un prénom/nom)."""
+    words = []
+    for index, token in enumerate(shape.split(" ")):
+        pool = FICTIONAL_FIRST if index == 0 else FICTIONAL_LAST
+        candidates = [name for name in pool if len(name) == len(token)]
+        words.append(
+            rng.choice(candidates)
+            if candidates
+            else "".join(rng.choice(CONSONANTS + VOWELS) for _ in token).capitalize()
+        )
+    return " ".join(words)
+
+
 def fake_from_shape(shape: str, rng: random.Random, capitalize: bool = False) -> str:
     """Valeur fictive de même forme : D -> chiffre, L -> lettre (consonnes/voyelles alternées)."""
+    if capitalize and re.fullmatch(r"[L ]+", shape):
+        return _fictional_person(shape, rng)
     out = []
     letter_index = 0
     new_word = True
