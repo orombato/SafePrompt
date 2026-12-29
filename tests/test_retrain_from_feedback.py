@@ -162,3 +162,25 @@ def test_fresh_container_materializes_dvc_artifacts(project, monkeypatch):
     assert Path("data/raw/sensitive_data.csv").exists()
     assert Path("models/model.pkl").read_bytes() == pickle.dumps(GOOD)
 
+
+def test_lite_pipeline_runs_stages_and_commits_dvc_yaml(monkeypatch):
+    """Mode conteneur léger : étapes séquentielles puis dvc commit ciblé sur dvc.yaml."""
+    calls = []
+
+    class Result:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        return Result()
+
+    monkeypatch.setenv("SAFEPROMPT_LITE_PIPELINE", "1")
+    monkeypatch.setattr(rf.subprocess, "run", fake_run)
+    rf.run_repro()
+    assert len(calls) == 3
+    assert calls[0][1].endswith("prepare_data.py")
+    assert calls[1][1].endswith("train_mlflow.py")
+    assert calls[2][-2:] == ["--force", "dvc.yaml"]
+

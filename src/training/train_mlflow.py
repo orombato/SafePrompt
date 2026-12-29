@@ -1,9 +1,9 @@
 import math
+import os
 import pickle
 from pathlib import Path
 
 import mlflow
-import mlflow.sklearn
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -143,11 +143,19 @@ def main() -> None:
         with PUBLISHED_MODEL.open("wb") as file:
             pickle.dump(model, file)
 
-        mlflow.sklearn.log_model(
-            model,
-            name="safeprompt_detector",
-            registered_model_name=REGISTERED_NAME,
-        )
+        if os.getenv("SAFEPROMPT_MLFLOW_LITE") == "1":
+            # Sur plan gratuit (512 Mo), mlflow.sklearn.log_model (inférence de
+            # signature + registre) dépasse la RAM : on journalise l'artefact pickle.
+            mlflow.log_param("model_artifact", "model/model.pkl")
+            mlflow.log_artifact(str(MODEL_PATH), artifact_path="model")
+        else:
+            from mlflow import sklearn as mlflow_sklearn
+
+            mlflow_sklearn.log_model(
+                model,
+                name="safeprompt_detector",
+                registered_model_name=REGISTERED_NAME,
+            )
 
         print(f"Accuracy : {accuracy:.4f}")
         print(f"F1 macro : {f1_macro:.4f}")

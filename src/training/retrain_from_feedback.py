@@ -6,6 +6,7 @@ Sinon, tous les fichiers suivis sont restaurés. --dry-run restaure toujours.
 Usage : PYTHONPATH=. python -m src.training.retrain_from_feedback [--feedback FICHIER] [--dry-run]
 """
 import argparse
+import csv
 import os
 import pickle
 import shutil
@@ -13,9 +14,6 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-
-import pandas as pd
-from sklearn.metrics import f1_score
 
 from src.feedback import FeedbackStore, get_store
 from src.training.feedback_examples import build_examples, write_csv
@@ -36,17 +34,30 @@ RAW_DATA = Path("data/raw/sensitive_data.csv")
 RAW_FIXTURE = Path("data/raw/sensitive_data_fixture.csv")
 
 
-def to_binary(labels: pd.Series) -> pd.Series:
-    return labels.apply(lambda label: "PERSON" if label == "PERSON" else "NON_PERSON")
+def to_binary(label: str) -> str:
+    return "PERSON" if label == "PERSON" else "NON_PERSON"
+
+
+def macro_f1(y_true: list[str], y_pred: list[str]) -> float:
+    """F1 macro binaire sans importer numpy/pandas (empreinte mémoire réduite)."""
+    scores = []
+    for label in ("PERSON", "NON_PERSON"):
+        tp = sum(t == label and p == label for t, p in zip(y_true, y_pred))
+        fp = sum(t != label and p == label for t, p in zip(y_true, y_pred))
+        fn = sum(t == label and p != label for t, p in zip(y_true, y_pred))
+        denom = 2 * tp + fp + fn
+        scores.append(2 * tp / denom if denom else 0.0)
+    return sum(scores) / len(scores)
 
 
 def evaluate(model_path: Path, test_path: Path | None = None) -> float:
     """F1 macro d'un modèle sur le jeu de test (fichier produit par notre pipeline)."""
     with Path(model_path).open("rb") as file:
         model = pickle.load(file)
-    test = pd.read_csv(test_path or TEST)
-    predictions = model.predict(test["text"])
-    return f1_score(to_binary(test["label"]), predictions, average="macro", zero_division=0)
+    with Path(test_path or TEST).open(encoding="utf-8", newline="") as file:
+        rows = list(csv.DictReader(file))
+    predictions = model.predict([row["text"] for row in rows])
+    return macro_f1([to_binary(row["label"]) for row in rows], list(predictions))
 
 
 def should_promote(old_f1: float, new_f1: float, tolerance: float = 0.0) -> bool:
@@ -58,6 +69,23 @@ def run_repro() -> None:
     # pour que `dvc repro` fonctionne aussi sans venv activé (hôte ou container).
     env = os.environ.copy()
     env["PATH"] = f"{Path(sys.executable).parent}{os.pathsep}{env.get('PATH', '')}"
+
+    # Sur les petits conteneurs (plan gratuit Render, 512 Mo), on exécute les
+    # étapes du pipeline puis `dvc commit` : DVC n'est pas résident en mémoire
+    # pendant l'entraînement scikit-learn / MLflow.
+    if os.getenv("SAFEPROMPT_LITE_PIPELINE") == "1":
+        for cmd in (
+            [sys.executable, "src/training/prepare_data.py"],
+            [sys.executable, "src/training/train_mlflow.py"],
+            [sys.executable, "-m", "dvc", "commit", "--force", "dvc.yaml"],
+        ):
+            result = subprocess.run(cmd, capture_output=True, text=True, env=env, check=False)
+            if result.returncode != 0:
+                print(result.stdout[-800:])
+                print(result.stderr[-800:])
+                raise SystemExit("pipeline léger a échoué : fichiers restaurés par l'appelant")
+        return
+
     result = subprocess.run(
         [sys.executable, "-m", "dvc", "repro"],
         capture_output=True,
