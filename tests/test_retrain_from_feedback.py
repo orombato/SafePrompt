@@ -134,3 +134,31 @@ def test_failed_repro_restores_files(project, monkeypatch):
     with pytest.raises(SystemExit):
         rf.main(["--feedback", project])
     assert Path("dvc.lock").read_text() == "ancien\n"
+
+
+def test_fresh_container_materializes_dvc_artifacts(project, monkeypatch):
+    """Déploiement neuf : artefacts DVC absents, seul le modèle publié et la fixture git existent."""
+    Path("src/detection/model.pkl").unlink()
+    Path("data/processed/test.csv").unlink()
+    Path("data/raw").mkdir(parents=True)
+    Path("data/raw/sensitive_data_fixture.csv").write_text("text,label\n")
+    Path("models").mkdir(parents=True)
+    _dump(GOOD, Path("models/model.pkl"))
+
+    calls = []
+
+    def fake_repro():
+        calls.append(1)
+        Path("data/processed").mkdir(parents=True, exist_ok=True)
+        pd.DataFrame({"text": TEXTS, "label": LABELS}).to_csv(
+            Path("data/processed/test.csv"), index=False
+        )
+        if len(calls) == 2:
+            _dump(GOOD, Path("src/detection/model.pkl"))
+
+    monkeypatch.setattr(rf, "run_repro", fake_repro)
+    assert rf.main(["--feedback", project]) == 0
+    assert len(calls) == 2
+    assert Path("data/raw/sensitive_data.csv").exists()
+    assert Path("models/model.pkl").read_bytes() == pickle.dumps(GOOD)
+

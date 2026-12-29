@@ -17,6 +17,10 @@ COPY --chown=app:app . .
 
 USER app
 
+# L'image Docker n'embarque pas .git : DVC doit fonctionner sans dépôt Git
+# pour régénérer les artefacts (dvc repro) lors de la boucle 6.2.
+RUN python -m dvc config core.no_scm true
+
 EXPOSE 8501
 CMD ["streamlit", "run", "demo_app/app.py", \
      "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true"]

@@ -32,6 +32,8 @@ TRACKED = [
     FEEDBACK_CSV,
     Path("dvc.lock"),
 ]
+RAW_DATA = Path("data/raw/sensitive_data.csv")
+RAW_FIXTURE = Path("data/raw/sensitive_data_fixture.csv")
 
 
 def to_binary(labels: pd.Series) -> pd.Series:
@@ -83,6 +85,20 @@ def restore(backup: Path) -> None:
             shutil.copy2(saved, path)
 
 
+def ensure_baseline_artifacts() -> None:
+    """Matérialise les artefacts DVC absents d'un déploiement neuf (image Docker sans cache DVC).
+
+    La copie git-versionnée du dataset brut a le même md5 que l'output DVC :
+    `dvc repro` régénère alors les splits et le modèle sans accéder au remote local.
+    """
+    if not RAW_DATA.exists() and RAW_FIXTURE.exists():
+        RAW_DATA.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(RAW_FIXTURE, RAW_DATA)
+    if not MODEL.exists() or not TEST.exists():
+        print("Artefacts DVC absents : matérialisation initiale (dvc repro)")
+        run_repro()
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--feedback", help="journal de feedback (défaut : celui de l'API)")
@@ -95,6 +111,7 @@ def main(argv=None) -> int:
         print("Aucun feedback : rien à faire")
         return 0
 
+    ensure_baseline_artifacts()
     backup = Path(tempfile.mkdtemp())
     for path in TRACKED:
         if path.exists():
@@ -104,7 +121,8 @@ def main(argv=None) -> int:
         # Les deux modèles sont évalués sur le MÊME jeu de test (avant dvc repro),
         # sinon un changement de split fausserait la garde anti-régression.
         baseline_test = backup / TEST
-        old_f1 = evaluate(backup / MODEL, baseline_test)
+        baseline_model = backup / MODEL if (backup / MODEL).exists() else PUBLISHED
+        old_f1 = evaluate(baseline_model, baseline_test)
         rows, skipped = build_examples(records)
         write_csv(rows, FEEDBACK_CSV)
         print(f"{len(records)} feedback -> {len(rows)} exemples fictifs ({skipped} sans forme)")

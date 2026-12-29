@@ -1,0 +1,71 @@
+text,label
+"Bonjour, contactez-moi à alice@example.com",EMAIL
+Mon email est bob.dupont@example.org,EMAIL
+Vous pouvez écrire à caroline@test.fr,EMAIL
+Mon adresse email est david@example.net,EMAIL
+Contactez-nous à equipe@entreprise.com,EMAIL
+Appelez-moi au +261 34 12 345 67,PHONE
+Mon numéro est +33 6 12 34 56 78,PHONE
+Joignez-moi au +1 202 555 0123,PHONE
+Mon téléphone est +49 151 12345678,PHONE
+Numéro de contact : +44 20 7946 0958,PHONE
+Le nom de cette personne est Jean Dupont,PERSON
+Marie Rakoto travaille avec nous,PERSON
+Le client s'appelle Paul Martin,PERSON
+Cette personne est Sophie Bernard,PERSON
+Le responsable est Andry Randria,PERSON
+Voici mon numéro de carte 4111 1111 1111 1111,CREDIT_CARD
+Ma carte est 5500 0000 0000 0004,CREDIT_CARD
+Numéro de carte : 4012 8888 8888 1881,CREDIT_CARD
+Carte bancaire 4222 2222 2222 2222,CREDIT_CARD
+Ma carte porte le numéro 5555 5555 5555 4444,CREDIT_CARD
+IBAN : FR7630006000011234567890189,IBAN
+Mon IBAN est DE89370400440532013000,IBAN
+Compte bancaire : GB82WEST12345698765432,IBAN
+IBAN client : ES9121000418450200051332,IBAN
+Voici l'IBAN IT60X0542811101000000123456,IBAN
+api_key=sk_test_123456789abcdef,API_KEY
+token=ghp_1234567890abcdefghijkl,API_KEY
+API key: sk_live_abcdef123456789,API_KEY
+access_token=abc123XYZ789,API_KEY
+Bearer token: eyJhbGciOiJIUzI1NiJ9,API_KEY
+Le client est Jean Martin,PERSON
+Mme Claire Dupont nous a contactés,PERSON
+Paul Rakoto travaille dans cette entreprise,PERSON
+Le responsable s'appelle Nicolas Bernard,PERSON
+Marie Dupont est notre cliente,PERSON
+Cette demande vient de Thomas Martin,PERSON
+Le compte appartient à Julie Randria,PERSON
+Contactez Pierre Rakoto pour ce dossier,PERSON
+Sophie Martin est la responsable,PERSON
+Andry Dupont travaille avec nous,PERSON
+Le nom du client est Laurent Bernard,PERSON
+Cette personne s'appelle Camille Martin,PERSON
+Nous avons parlé avec Élodie Dupont,PERSON
+Le responsable technique est Marc Rakoto,PERSON
+La cliente s'appelle Anaïs Bernard,PERSON
+Jean Rakoto est notre interlocuteur,PERSON
+Paul Dupont a envoyé la demande,PERSON
+Marie Bernard est responsable du projet,PERSON
+Le dossier concerne David Martin,PERSON
+Contactez Sophie Rakoto pour plus d'informations,PERSON
+"Bonjour, comment allez-vous ?",NON_PERSON
+"Nous avons reçu votre demande.",NON_PERSON
+"La commande est prête.",NON_PERSON
+"Merci pour votre message.",NON_PERSON
+"Le dossier est en cours de traitement.",NON_PERSON
+"Votre demande a bien été enregistrée.",NON_PERSON
+"Nous allons traiter votre requête.",NON_PERSON
+"Le service est actuellement disponible.",NON_PERSON
+"Merci de vérifier les informations.",NON_PERSON
+"Le paiement a été reçu.",NON_PERSON
+"Votre réservation a été confirmée.",NON_PERSON
+"Le document est disponible.",NON_PERSON
+"Nous avons bien reçu les informations.",NON_PERSON
+"Veuillez patienter quelques instants.",NON_PERSON
+"Le traitement de votre demande est terminé.",NON_PERSON
+"Une confirmation vous sera envoyée.",NON_PERSON
+"Les informations ont été mises à jour.",NON_PERSON
+"Votre compte est maintenant actif.",NON_PERSON
+"Le système fonctionne correctement.",NON_PERSON
+"Merci de votre compréhension.",NON_PERSON
