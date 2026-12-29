@@ -1,6 +1,31 @@
 # SafePrompt
 
+[![CI](https://github.com/orombato/SafePrompt/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/orombato/SafePrompt/actions/workflows/ci-cd.yml)
+
 Proxy de sécurité placé entre un utilisateur et un LLM externe. Les données sensibles sont détectées et remplacées **localement** par des tokens avant l'envoi au LLM, puis restaurées dans la réponse. Le LLM ne reçoit jamais les valeurs réelles.
+
+## Parcours du correcteur (3 min)
+
+Démo publique : **https://safeprompt-demo.onrender.com/** (API : https://safeprompt-api.onrender.com/health).
+La connexion à l'API est préremplie ; sur le plan gratuit, le premier accès après inactivité peut prendre ~50 s.
+
+| Étape | Onglet / action | Résultat attendu |
+|---|---|---|
+| 1 | `Prédiction` → « Lancer la prédiction » | `Données masquées > 0` (`[PERSON_1]`, `[EMAIL_1]`), réponse restituée, `/analyze` : verdict + confiance |
+| 2 | `Dérive des données` → « Injecter un lot décalé » puis « Vérifier la dérive (Evidently) » | `ALERTE DRIFT` : ~69 % (9 colonnes) > seuil 20 %, p95 et taux d'erreur affichés |
+| 3 | `Réentraînement (6.2)` → « Lancer le réentraînement » | DVC → scikit-learn → MLflow → `models/model.pkl`, F1 macro avant/après (`0.9429 → 0.9429`), modèle rechargé par l'API |
+
+Vérification sans clic (rejoue les 3 étapes par HTTP et imprime un rapport) :
+
+```bash
+SAFEPROMPT_API_KEY=<clé> python scripts/verify_demo.py https://safeprompt-api.onrender.com
+```
+
+En local : `cp .env.example .env && docker compose up --build`, puis `.venv/bin/python -m pytest -q`
+et `.venv/bin/python scripts/verify_demo.py http://127.0.0.1:8000`.
+
+Tout le déploiement est automatique : `git push origin main` → GitHub Actions (lint, 194 tests, Docker, GHCR)
+→ Sync Hook Render → redéploiement de l'API et de la démo. Aucune installation ni clé côté correcteur.
 
 ## Architecture
 
@@ -93,6 +118,7 @@ N'utilisez que des données fictives avec une instance publique.
 │       ├── ml_glossary.py         # terminologie « Régression linéaire multiple »
 │       ├── feedback_examples.py   # génération d'exemples fictifs depuis les formes
 │       └── retrain_from_feedback.py  # dvc repro + garde anti-régression + models/model.pkl
+├── scripts/verify_demo.py         # parcours complet de vérification HTTP pour le correcteur
 ├── tests/                         # pytest (API, modèle, DVC, drift, démo)
 ├── .github/workflows/ci-cd.yml    # lint, tests, chargement modèle, Docker, publication GHCR
 ├── retrain_pipeline.py            # étape 6.2 : export → Evidently → DVC → sklearn → MLflow → modèle
@@ -138,7 +164,7 @@ Sans clé LLM, un faux LLM qui répète le prompt masqué est utilisé : tout le
 | Onglet | Action |
 |---|---|
 | Prédiction | Curseurs + formulaire (prompt fictif) → `/proxy` (masquage/restauration) et `/analyze` (verdict + confiance du modèle) |
-| Data Drift | Bouton « Injecter un lot décalé » → `/demo/inject-drift` (stats anonymes uniquement), puis vérification Evidently face à `reference_stats.csv` (alerte si > 20 % des colonnes dérivent, p95, taux d'erreur) |
+| Dérive des données | Bouton « Injecter un lot décalé » → `/demo/inject-drift` (stats anonymes uniquement), puis vérification Evidently face à `reference_stats.csv` (alerte si > 20 % des colonnes dérivent, p95, taux d'erreur) |
 | Réentraînement (6.2) | Bouton « Lancer le réentraînement » : assure la dérive + un feedback fictif, puis `retrain_pipeline.py` (version DVC → `dvc repro` / sklearn → MLflow → `models/model.pkl` avec garde anti-régression), recharge le modèle via `/demo/reload-model` et affiche les métriques F1 avant/après et le hash du modèle |
 | Guide | Guide d'utilisation pas à pas et tableau du workflow MLOps en 6 étapes (texte seul, sans image ni icône), plus les commandes de démarrage et de test |
 

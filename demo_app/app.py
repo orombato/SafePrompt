@@ -232,16 +232,22 @@ def tab_guide() -> None:
         "Utilisez les onglets dans l'ordre ci-dessous pour parcourir les 6 étapes du cycle."
     )
 
-    st.markdown("### Parcours de la démonstration")
+    st.markdown("### Parcours du correcteur (3 clics)")
     st.markdown(
-        "| Onglet | Action | Résultat attendu |\n"
+        "| Ordre | Onglet / action | Résultat attendu |\n"
         "|---|---|---|\n"
-        "| Prédiction | Ajuster les curseurs puis « Lancer la prédiction » | "
-        "`/proxy` masque puis restaure les données fictives ; `/analyze` donne le verdict et la confiance |\n"
-        "| Data Drift | « Injecter un lot décalé » puis « Vérifier la dérive » | "
-        "Alerte Evidently si > 20 % des colonnes dérivent, avec p95 et taux d'erreur |\n"
-        "| Réentraînement (6.2) | « Lancer le réentraînement » | "
-        "DVC → scikit-learn → MLflow → `models/model.pkl`, puis F1 avant/après et hash du modèle |"
+        "| 1 | `Prédiction` → « Lancer la prédiction » | "
+        "Données masquées > 0 (`[PERSON_1]`, `[EMAIL_1]`), réponse restituée, "
+        "`/analyze` : verdict et confiance |\n"
+        "| 2 | `Dérive des données` → « Injecter un lot décalé » puis « Vérifier la dérive (Evidently) » | "
+        "ALERTE DRIFT : ~69 % (9 colonnes) > seuil 20 %, p95 et taux d'erreur |\n"
+        "| 3 | `Réentraînement (6.2)` → « Lancer le réentraînement » | "
+        "DVC → scikit-learn → MLflow → `models/model.pkl`, F1 macro 0.9429 → 0.9429, "
+        "modèle promu et rechargé par l'API |"
+    )
+    st.caption(
+        "Vérification équivalente sans clic : "
+        "`SAFEPROMPT_API_KEY=<clé> python scripts/verify_demo.py <URL de l'API>`."
     )
 
     st.markdown("### Workflow MLOps — 6 étapes")
@@ -269,7 +275,8 @@ def tab_guide() -> None:
     st.code(
         ".venv/bin/python -m pytest -q\n"
         ".venv/bin/ruff check src api tests scripts monitoring demo_app retrain_pipeline.py\n"
-        ".venv/bin/python scripts/smoke_test.py http://127.0.0.1:8000",
+        ".venv/bin/python scripts/smoke_test.py http://127.0.0.1:8000\n"
+        ".venv/bin/python scripts/verify_demo.py http://127.0.0.1:8000",
         language="bash",
     )
 
