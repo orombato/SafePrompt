@@ -226,11 +226,69 @@ def tab_retrain(base_url: str, api_key: str) -> None:
             st.caption(f"Modèle inchangé ({sa.get('sha256', '?')})")
 
 
+def tab_guide() -> None:
+    st.subheader("📖 Guide d'utilisation & workflow MLOps (icônes uniquement)")
+    st.caption(
+        "Aucune image externe : le parcours et les 6 étapes du workflow sont "
+        "représentés par des icônes et des composants Streamlit."
+    )
+
+    st.markdown("### 🧭 Parcours en 3 clics")
+    st.markdown(
+        "| Onglet | Icône | Action | Résultat attendu |\n"
+        "|---|---|---|---|\n"
+        "| Prédiction | 🔮 | Ajuster les curseurs puis « Lancer la prédiction » | "
+        "`/proxy` masque puis restaure les données fictives ; `/analyze` donne le verdict et la confiance |\n"
+        "| Data Drift | 📈 | « Injecter un lot décalé » puis « Vérifier la dérive » | "
+        "Alerte Evidently si > 20 % des colonnes dérivent, avec p95 et taux d'erreur |\n"
+        "| Réentraînement (6.2) | 🔄 | « Lancer le réentraînement » | "
+        "DVC → scikit-learn → MLflow → `models/model.pkl`, puis F1 avant/après et hash du modèle |"
+    )
+
+    st.markdown("### 🗺️ Workflow MLOps — 6 étapes")
+    steps = [
+        ("1️⃣", "Training", "🗂️ DVC\n🧠 scikit-learn\n📊 MLflow\n💾 Model.pkl"),
+        ("2️⃣", "API", "⚡ FastAPI\n🔍 Evidently\n📈 /monitoring/export"),
+        ("3️⃣", "CI/CD", "🐙 GitHub\n✅ pytest + ruff\n🔁 Actions"),
+        ("4️⃣", "Build", "🐳 Dockerfile\n📦 Docker Compose"),
+        ("5️⃣", "Deploy", "☁️ Render / GHCR\n🌐 URL publique"),
+        ("6️⃣", "Monitoring", "📉 Data Drift\n🖥️ Infra\n🔁 Feedback Loop"),
+    ]
+    cols = st.columns(6)
+    for col, (icon, title, body) in zip(cols, steps, strict=True):
+        with col:
+            st.markdown(f"### {icon}")
+            st.markdown(f"**{title}**")
+            st.text(body)
+    st.markdown("🔁 **Boucle de rétroaction** : `6️⃣ Monitoring` → `1️⃣ Training` dès que la dérive dépasse 20 %.")
+
+    st.markdown("### 🚀 Démarrer le projet")
+    st.code(
+        "cp .env.example .env\n"
+        "docker compose up --build\n\n"
+        "# Démo : http://localhost:8501 | API : http://localhost:8000/docs | MLflow : http://localhost:5000",
+        language="bash",
+    )
+
+    st.markdown("### 🧪 Vérifier le fonctionnement")
+    st.code(
+        ".venv/bin/python -m pytest -q\n"
+        ".venv/bin/ruff check src api tests scripts monitoring demo_app retrain_pipeline.py\n"
+        ".venv/bin/python scripts/smoke_test.py http://127.0.0.1:8000",
+        language="bash",
+    )
+
+    st.info(
+        "🔒 Données fictives uniquement : aucun texte réel n'est envoyé pour simuler "
+        "la dérive ou le feedback (seules des statistiques anonymes et des formes de données)."
+    )
+
+
 def main() -> None:
     st.title("🛡️ SafePrompt — Démonstration MLOps")
     st.caption(
-        "Proxy de confidentialité (détection locale + masquage) · "
-        "DVC · scikit-learn · MLflow · FastAPI · Evidently AI · GitHub Actions · Docker"
+        "🗂️ DVC · 🧠 scikit-learn · 📊 MLflow · ⚡ FastAPI · 📉 Evidently AI "
+        "· 🐙 GitHub Actions · 🐳 Docker · ☁️ Render"
     )
 
     base_url, api_key = api_config()
@@ -245,8 +303,8 @@ def main() -> None:
             "entries": {},
         }
 
-    tab1, tab2, tab3 = st.tabs(
-        ["🔮 Prédiction", "📈 Data Drift", "🔄 Réentraînement (6.2)"]
+    tab1, tab2, tab3, tab4 = st.tabs(
+        ["🔮 Prédiction", "📈 Data Drift", "🔄 Réentraînement (6.2)", "📖 Guide & Workflow"]
     )
     with tab1:
         tab_prediction(base_url, api_key)
@@ -254,6 +312,8 @@ def main() -> None:
         tab_drift(base_url, api_key)
     with tab3:
         tab_retrain(base_url, api_key)
+    with tab4:
+        tab_guide()
 
     with st.expander("📚 Glossaire — terminologie Étape 1.2"):
         st.write(glossary["regression_lineaire_multiple"])

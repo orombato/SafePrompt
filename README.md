@@ -140,6 +140,7 @@ Sans clé LLM, un faux LLM qui répète le prompt masqué est utilisé : tout le
 | 🔮 Prédiction | Curseurs + formulaire (prompt fictif) → `/proxy` (masquage/restauration) et `/analyze` (verdict + confiance du modèle) |
 | 📈 Data Drift | Bouton « Injecter un lot décalé » → `/demo/inject-drift` (stats anonymes uniquement), puis vérification Evidently face à `reference_stats.csv` (alerte si > 20 % des colonnes dérivent, p95, taux d'erreur) |
 | 🔄 Réentraînement (6.2) | Bouton « Lancer le réentraînement » : assure la dérive + un feedback fictif, puis `retrain_pipeline.py` (version DVC → `dvc repro` / sklearn → MLflow → `models/model.pkl` avec garde anti-régression), recharge le modèle via `/demo/reload-model` et affiche les métriques F1 avant/après et le hash du modèle |
+| 📖 Guide & Workflow | Guide d'utilisation pas à pas et schéma du workflow MLOps en 6 étapes **en icônes uniquement** (aucune image externe), plus les commandes de démarrage et de test |
 
 Le glossaire intégré rappelle la correction terminologique de l'étape 1.2 :
 **« Régression linéaire multiple »** (terme exact) désigne une cible **continue**
