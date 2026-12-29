@@ -125,11 +125,14 @@ jobs:
 
   deploy:
     needs: [publish]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.RENDER_DEPLOY_HOOK != ''
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-24.04
+    # Le contexte `secrets` n'est pas autorisé dans `if` : on le passe par `env`
+    # puis on teste `env.RENDER_DEPLOY_HOOK` au niveau de l'étape.
+    env:
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
     steps:
       - name: Déclencher le déploiement Render (blueprint render.yaml)
+        if: env.RENDER_DEPLOY_HOOK != ''
         run: |
           curl -fsSL --retry 3 -X POST "$RENDER_DEPLOY_HOOK"
-        env:
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}

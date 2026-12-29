@@ -18,12 +18,12 @@ import streamlit as st
 
 from demo_app import helpers
 
-st.set_page_config(page_title="SafePrompt — Démo MLOps", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="SafePrompt — Démo MLOps", layout="wide")
 
 
 def api_config() -> tuple[str, str]:
     with st.sidebar:
-        st.header("⚙️ Connexion à l'API")
+        st.header("Connexion à l'API")
         base_url = st.text_input(
             "URL de l'API FastAPI",
             value=os.getenv("SAFEPROMPT_API_URL", "http://127.0.0.1:8000"),
@@ -85,7 +85,7 @@ def tab_prediction(base_url: str, api_key: str) -> None:
     )
     prompt = st.text_area("Prompt à tester", value=generated, height=110)
 
-    if st.button("🔮 Lancer la prédiction", type="primary"):
+    if st.button("Lancer la prédiction", type="primary"):
         try:
             result = helpers.predict(prompt, base_url, api_key)
         except RuntimeError as exc:
@@ -104,7 +104,7 @@ def tab_prediction(base_url: str, api_key: str) -> None:
             right.metric("Verdict", analysis["verdict"])
             right.metric("Confiance", analysis["confidence"])
             right.metric("Détections", analysis["n_detections"])
-            right.write("À vérifier (PERSON sans détection) :", analysis["review"])
+            right.write(f"À vérifier (PERSON sans détection) : {analysis['review']}")
             right.caption(analysis["detected"])
         else:
             right.warning(result["analyze_error"] or "/analyze indisponible")
@@ -122,14 +122,14 @@ def tab_drift(base_url: str, api_key: str) -> None:
     intensity = c2.slider("Intensité du décalage", 1.0, 8.0, 4.0, 0.5)
 
     col_inject, col_check = st.columns(2)
-    if col_inject.button("⚠️ Injecter un lot décalé", type="primary"):
+    if col_inject.button("Injecter un lot décalé", type="primary"):
         try:
             injected = helpers.inject_drift(n, intensity, base_url, api_key)
             st.success(f"{injected['added']} ligne(s) de stats anonymes ajoutée(s)")
         except RuntimeError as exc:
             st.error(str(exc))
 
-    if col_check.button("🔍 Vérifier la dérive (Evidently)"):
+    if col_check.button("Vérifier la dérive (Evidently)"):
         show_drift_report(base_url, api_key)
 
 
@@ -148,9 +148,9 @@ def show_drift_report(base_url: str, api_key: str) -> dict | None:
     drift = report["drift"]
     infra = report["infra"]
     if report["alert"]:
-        st.error(f"🚨 ALERTE DRIFT — {report['message']}")
+        st.error(f"ALERTE DRIFT — {report['message']}")
     else:
-        st.success(f"✅ Pas d'alerte — {report['message']}")
+        st.success(f"Pas d'alerte — {report['message']}")
 
     m1, m2, m3 = st.columns(3)
     m1.metric("Colonnes en dérive", f"{drift['count']} ({drift['share']:.0%})")
@@ -172,7 +172,7 @@ def tab_retrain(base_url: str, api_key: str) -> None:
         "(avec garde anti-régression sur le F1 macro)."
     )
 
-    if st.button("🚀 Lancer le réentraînement", type="primary"):
+    if st.button("Lancer le réentraînement", type="primary"):
         with st.spinner("Dérive → DVC → sklearn → MLflow → mise à jour du modèle…"):
             try:
                 result = helpers.run_retrain_loop(base_url, api_key)
@@ -186,9 +186,9 @@ def tab_retrain(base_url: str, api_key: str) -> None:
 
         pipeline = result["pipeline"]
         if result["promoted"]:
-            st.success("✅ Nouveau modèle promu et rechargé par l'API")
+            st.success("Nouveau modèle promu et rechargé par l'API")
         else:
-            st.warning(f"⏸️ Modèle non promu : {pipeline['action']}")
+            st.warning(f"Modèle non promu : {pipeline['action']}")
 
         before = result["drift_before"]
         if before["drift"]:
@@ -227,42 +227,37 @@ def tab_retrain(base_url: str, api_key: str) -> None:
 
 
 def tab_guide() -> None:
-    st.subheader("📖 Guide d'utilisation & workflow MLOps (icônes uniquement)")
+    st.subheader("Guide d'utilisation et workflow MLOps")
     st.caption(
-        "Aucune image externe : le parcours et les 6 étapes du workflow sont "
-        "représentés par des icônes et des composants Streamlit."
+        "Utilisez les onglets dans l'ordre ci-dessous pour parcourir les 6 étapes du cycle."
     )
 
-    st.markdown("### 🧭 Parcours en 3 clics")
+    st.markdown("### Parcours de la démonstration")
     st.markdown(
-        "| Onglet | Icône | Action | Résultat attendu |\n"
-        "|---|---|---|---|\n"
-        "| Prédiction | 🔮 | Ajuster les curseurs puis « Lancer la prédiction » | "
+        "| Onglet | Action | Résultat attendu |\n"
+        "|---|---|---|\n"
+        "| Prédiction | Ajuster les curseurs puis « Lancer la prédiction » | "
         "`/proxy` masque puis restaure les données fictives ; `/analyze` donne le verdict et la confiance |\n"
-        "| Data Drift | 📈 | « Injecter un lot décalé » puis « Vérifier la dérive » | "
+        "| Data Drift | « Injecter un lot décalé » puis « Vérifier la dérive » | "
         "Alerte Evidently si > 20 % des colonnes dérivent, avec p95 et taux d'erreur |\n"
-        "| Réentraînement (6.2) | 🔄 | « Lancer le réentraînement » | "
+        "| Réentraînement (6.2) | « Lancer le réentraînement » | "
         "DVC → scikit-learn → MLflow → `models/model.pkl`, puis F1 avant/après et hash du modèle |"
     )
 
-    st.markdown("### 🗺️ Workflow MLOps — 6 étapes")
-    steps = [
-        ("1️⃣", "Training", "🗂️ DVC\n🧠 scikit-learn\n📊 MLflow\n💾 Model.pkl"),
-        ("2️⃣", "API", "⚡ FastAPI\n🔍 Evidently\n📈 /monitoring/export"),
-        ("3️⃣", "CI/CD", "🐙 GitHub\n✅ pytest + ruff\n🔁 Actions"),
-        ("4️⃣", "Build", "🐳 Dockerfile\n📦 Docker Compose"),
-        ("5️⃣", "Deploy", "☁️ Render / GHCR\n🌐 URL publique"),
-        ("6️⃣", "Monitoring", "📉 Data Drift\n🖥️ Infra\n🔁 Feedback Loop"),
-    ]
-    cols = st.columns(6)
-    for col, (icon, title, body) in zip(cols, steps, strict=True):
-        with col:
-            st.markdown(f"### {icon}")
-            st.markdown(f"**{title}**")
-            st.text(body)
-    st.markdown("🔁 **Boucle de rétroaction** : `6️⃣ Monitoring` → `1️⃣ Training` dès que la dérive dépasse 20 %.")
+    st.markdown("### Workflow MLOps — 6 étapes")
+    st.markdown(
+        "| Étape | Contenu |\n"
+        "|---|---|\n"
+        "| 1. Training | DVC (données versionnées) → scikit-learn → MLflow → `Model.pkl` |\n"
+        "| 2. API | FastAPI charge `Model.pkl` ; Evidently prépare le monitoring |\n"
+        "| 3. CI/CD | GitHub Actions : lint, tests, chargement du modèle, build Docker |\n"
+        "| 4. Build | Images Docker pour l'API et la démo |\n"
+        "| 5. Deploy | Publication GHCR + déploiement public sur Render (`render.yaml`) |\n"
+        "| 6. Monitoring | Evidently : data drift, latence/erreurs, boucle de rétroaction vers l'entraînement |\n\n"
+        "**Boucle de rétroaction** : si plus de 20 % des colonnes dérivent, l'étape 6 relance l'étape 1."
+    )
 
-    st.markdown("### 🚀 Démarrer le projet")
+    st.markdown("### Démarrer le projet")
     st.code(
         "cp .env.example .env\n"
         "docker compose up --build\n\n"
@@ -270,7 +265,7 @@ def tab_guide() -> None:
         language="bash",
     )
 
-    st.markdown("### 🧪 Vérifier le fonctionnement")
+    st.markdown("### Vérifier le fonctionnement")
     st.code(
         ".venv/bin/python -m pytest -q\n"
         ".venv/bin/ruff check src api tests scripts monitoring demo_app retrain_pipeline.py\n"
@@ -279,16 +274,16 @@ def tab_guide() -> None:
     )
 
     st.info(
-        "🔒 Données fictives uniquement : aucun texte réel n'est envoyé pour simuler "
+        "Données fictives uniquement : aucun texte réel n'est envoyé pour simuler "
         "la dérive ou le feedback (seules des statistiques anonymes et des formes de données)."
     )
 
 
 def main() -> None:
-    st.title("🛡️ SafePrompt — Démonstration MLOps")
+    st.title("SafePrompt — Démonstration MLOps")
     st.caption(
-        "🗂️ DVC · 🧠 scikit-learn · 📊 MLflow · ⚡ FastAPI · 📉 Evidently AI "
-        "· 🐙 GitHub Actions · 🐳 Docker · ☁️ Render"
+        "DVC · scikit-learn · MLflow · FastAPI · Evidently AI "
+        "· GitHub Actions · Docker · Render"
     )
 
     base_url, api_key = api_config()
@@ -304,7 +299,7 @@ def main() -> None:
         }
 
     tab1, tab2, tab3, tab4 = st.tabs(
-        ["🔮 Prédiction", "📈 Data Drift", "🔄 Réentraînement (6.2)", "📖 Guide & Workflow"]
+        ["Prédiction", "Data Drift", "Réentraînement (6.2)", "Guide"]
     )
     with tab1:
         tab_prediction(base_url, api_key)
@@ -315,11 +310,11 @@ def main() -> None:
     with tab4:
         tab_guide()
 
-    with st.expander("📚 Glossaire — terminologie Étape 1.2"):
+    with st.expander("Glossaire — terminologie Étape 1.2"):
         st.write(glossary["regression_lineaire_multiple"])
         st.write(glossary["production_model"])
         for entry in glossary.get("entries", {}).values():
-            st.write("•", entry)
+            st.write(entry)
 
 
 if __name__ == "__main__":
