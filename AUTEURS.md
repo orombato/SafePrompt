@@ -39,15 +39,15 @@ et les exécutions GitHub Actions (https://github.com/orombato/SafePrompt/action
 
 ### FANOMEZANIRINA Fitiavana Mendrika
 
-- Membre du groupe — participation au travail collectif sur SafePrompt.
+- A assuré les essais manuels de l’interface Streamlit déployée : parcours Prédiction avec prompts fictifs (nom, email, téléphone et cas sans entité), contrôle du masquage et de la restitution, vérification du second avis /analyze et de l’affichage après réveil du plan gratuit (~50 s). A signalé les incohérences de libellés constatées lors des essais.
 
 ### ANDRINIAINA Miantsa Fitia
 
-- Membre du groupe — participation au travail collectif sur SafePrompt.
+- A rejoué et vérifié le scénario « Dérive des données » : injection d’un lot de statistiques anonymes, comparaison Evidently face à la référence (alerte au-delà du seuil de 20 %), contrôle des métriques p95 et du taux d’erreur. A également vérifié la boucle 6.2 (F1 avant/après, garde anti-régression, rechargement du modèle) et l’absence de données réelles dans les journaux.
 
 ### RASOLOMALALA Tefy Harisson
 
-- Membre du groupe — participation au travail collectif sur SafePrompt.
+- A participé à la relecture du README et du guide d’utilisation intégré : clarté du parcours correcteur, cohérence de la terminologie « Régression linéaire multiple », suppression des éléments superflus de l’interface. A vérifié la cohérence entre les liens publiés (démo, API, dépôt GitHub) et le fonctionnement observé.
 
 ## Preuves communes du fonctionnement
 
