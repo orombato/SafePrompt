@@ -56,6 +56,8 @@ Le mapping `token -> valeur` reste en mémoire sur le serveur, expire après 5 m
 
 ## Auteurs / Contributions
 
+Évaluation : suivi du dépôt GitHub + démonstration en ligne (pas de soutenance orale).
+
 Travail de groupe : RANDRIANALISON Orombato Fitia, FANOMEZANIRINA Fitiavana Mendrika,
 ANDRINIAINA Miantsa Fitia, RASOLOMALALA Tefy Harisson.
 

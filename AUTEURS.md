@@ -7,9 +7,10 @@
 3. **ANDRINIAINA Miantsa Fitia**
 4. **RASOLOMALALA Tefy Harisson**
 
+Évaluation prévue : **suivi du dépôt GitHub + démonstration en ligne** (pas de soutenance orale).
 Les contributions ci-dessous sont factuelles : seules les tâches vérifiables sont attribuées nommément.
 Les champs « à renseigner » doivent être complétés par chaque membre selon son rôle réel dans le groupe
-avant le rendu final (aucune contribution n'est inventée).
+avant le rendu (dépôt + démo), sans inventer de contribution.
 
 ## Répartition
 
@@ -43,18 +44,18 @@ et les exécutions GitHub Actions (https://github.com/orombato/SafePrompt/action
 
 ### FANOMEZANIRINA Fitiavana Mendrika — contribution à renseigner
 
-- Participation au travail de groupe : *à compléter par l'intéressée* (ex. tests manuels de la
-  démo, aide à la rédaction du rapport, relecture ou présentation — selon le rôle réel).
+- Participation au travail de groupe : *à compléter par l'intéressée* (ex. essais manuels de la
+  démo en ligne, relecture de la documentation — selon le rôle réel).
 
 ### ANDRINIAINA Miantsa Fitia — contribution à renseigner
 
-- Participation au travail de groupe : *à compléter par l'intéressée* (ex. préparation des
-  supports de présentation, vérification des scénarios, relecture — selon le rôle réel).
+- Participation au travail de groupe : *à compléter par l'intéressée* (ex. vérification des
+  scénarios Prédiction / Dérive / Réentraînement, relecture du README — selon le rôle réel).
 
 ### RASOLOMALALA Tefy Harisson — contribution à renseigner
 
 - Participation au travail de groupe : *à compléter par l'intéressé* (ex. recherche
-  documentaire, tests de la démo, rédaction du rapport — selon le rôle réel).
+  documentaire sur les outils, tests de la démo — selon le rôle réel).
 
 ## Preuves communes du fonctionnement
 
