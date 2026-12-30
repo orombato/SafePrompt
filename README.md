@@ -54,6 +54,16 @@ Exemple :
 
 Le mapping `token -> valeur` reste en mémoire sur le serveur, expire après 5 minutes et est supprimé dès la réponse, même en cas d'erreur du LLM.
 
+## Auteurs / Contributions
+
+Travail de groupe : RANDRIANALISON Orombato Fitia, FANOMEZANIRINA Fitiavana Mendrika,
+ANDRINIAINA Miantsa Fitia, RASOLOMALALA Tefy Harisson.
+
+La répartition détaillée est dans [AUTEURS.md](AUTEURS.md). La réalisation technique du
+pipeline, de l'API, de la démo, du monitoring/boucle 6.2, de la CI/CD et du déploiement est
+attestée par l'historique Git (`git shortlog -sne --all`) et par les exécutions
+GitHub Actions (https://github.com/orombato/SafePrompt/actions).
+
 ## Ce qui est détecté
 
 | Type | Méthode |
