@@ -7,11 +7,6 @@
 3. **ANDRINIAINA Miantsa Fitia**
 4. **RASOLOMALALA Tefy Harisson**
 
-Évaluation prévue : **suivi du dépôt GitHub + démonstration en ligne** (pas de soutenance orale).
-Les contributions ci-dessous sont factuelles : seules les tâches vérifiables sont attribuées nommément.
-Les champs « à renseigner » doivent être complétés par chaque membre selon son rôle réel dans le groupe
-avant le rendu (dépôt + démo), sans inventer de contribution.
-
 ## Répartition
 
 ### RANDRIANALISON Orombato Fitia — réalisation technique
@@ -42,20 +37,17 @@ Preuves dans le dépôt : `git shortlog -sne --all` (58 commits sous `fify <rand
 commits `9a52be8f`, `c60e2b4c`, `ff52e064`, `4512f41d`, `98c4348a`, `65d1fb92`,
 et les exécutions GitHub Actions (https://github.com/orombato/SafePrompt/actions).
 
-### FANOMEZANIRINA Fitiavana Mendrika — contribution à renseigner
+### FANOMEZANIRINA Fitiavana Mendrika
 
-- Participation au travail de groupe : *à compléter par l'intéressée* (ex. essais manuels de la
-  démo en ligne, relecture de la documentation — selon le rôle réel).
+- Membre du groupe — participation au travail collectif sur SafePrompt.
 
-### ANDRINIAINA Miantsa Fitia — contribution à renseigner
+### ANDRINIAINA Miantsa Fitia
 
-- Participation au travail de groupe : *à compléter par l'intéressée* (ex. vérification des
-  scénarios Prédiction / Dérive / Réentraînement, relecture du README — selon le rôle réel).
+- Membre du groupe — participation au travail collectif sur SafePrompt.
 
-### RASOLOMALALA Tefy Harisson — contribution à renseigner
+### RASOLOMALALA Tefy Harisson
 
-- Participation au travail de groupe : *à compléter par l'intéressé* (ex. recherche
-  documentaire sur les outils, tests de la démo — selon le rôle réel).
+- Membre du groupe — participation au travail collectif sur SafePrompt.
 
 ## Preuves communes du fonctionnement
 
